@@ -1838,6 +1838,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary) !import
 .home-batches:has(input[name="batch-branch"][value="Dilsukhnagar"]:checked) [data-branch]:not([data-branch="Dilsukhnagar"]),
 .home-batches:has(input[name="batch-branch"][value="Ameerpet"]:checked) [data-branch]:not([data-branch="Ameerpet"]),
 .home-batches:has(input[name="batch-branch"][value="Online"]:checked) [data-branch]:not([data-branch="Online"]) { display: none; }
+/* "All" shows the first four cards (interleaved by branch in lib/home-batches.ts); each tab shows all of its own. */
+.home-batches:has(input[name="batch-branch"][value="All"]:checked) [data-extra] { display: none; }
 
 /* Without :has() the answers cannot change the suggestion, so show one fixed starting point instead. */
 .finder-default { display: none; }
