@@ -31,7 +31,7 @@ const isNextInternal = (err: unknown) => isDynamicServerError(err) || isDynamicU
 // Runs only on a cache miss; throws while paused (never cached).
 const loadFromGoogle = pauseAfterFailure(() => fetchPlaceRating(process.env), { isInternal: isNextInternal });
 
-const loadCached = unstable_cache(loadFromGoogle, ['google-place-dilsukhnagar-v2'] /* v2: + opening hours; the old entry lacks them */, {
+const loadCached = unstable_cache(loadFromGoogle, ['google-place-dilsukhnagar-v3'] /* v3 (Dec 2026): one fresh read after the stale 138-review entry; v2 added opening hours */, {
   revalidate: 86_400,
   tags: ['google-rating'],
 });

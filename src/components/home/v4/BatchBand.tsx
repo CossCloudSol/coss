@@ -3,6 +3,7 @@ import { WA_NUMBER } from '@/lib/whatsapp';
 import { buildWaText } from '@/lib/wa-ref';
 import SectionHead, { CARD, CONTAINER, SECTION_PAD } from '@/components/home/v4/SectionHead';
 import { bannerStyle, courseLook, dateParts, ICON } from '@/lib/home-v4';
+import { batchBranch } from '@/lib/home-batches';
 
 export interface BatchCardData {
   id: string;
@@ -36,7 +37,8 @@ function batchType(b: BatchCardData): string {
  */
 export default function BatchBand({ batches }: { batches: BatchCardData[] }) {
   if (batches.length === 0) return null;
-  const branches = ['All', 'Dilsukhnagar', 'Ameerpet', 'Online'] as const;
+  // A tab with no batch is not offered (it would open an empty band).
+  const branches = (['All', 'Dilsukhnagar', 'Ameerpet', 'Online'] as const).filter((t) => t === 'All' || batches.some((b) => batchBranch(b) === t));
   return (
     <section id="batches" aria-labelledby="batches-title" className="home-batches on-dark relative overflow-hidden bg-[#0a3d4a]">
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1.5px)] [background-size:20px_20px] lg:[background-size:22px_22px]" />
@@ -65,16 +67,17 @@ export default function BatchBand({ batches }: { batches: BatchCardData[] }) {
         />
 
         <div className="mt-8 flex flex-col gap-5 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(270px,1fr))] lg:gap-6">
-          {batches.map((b) => {
+          {batches.map((b, i) => {
             const look = courseLook(b.categorySlug);
             const parts = dateParts(b.startDate);
-            const online = b.mode === 'Online';
-            const branch = online ? 'Online' : b.centre ?? '';
+            const branch = batchBranch(b);
+            const online = branch === 'Online';
             const where = online ? 'Live online' : b.centre ? `${b.centre} classroom` : 'Classroom';
             return (
               <article
                 key={b.id}
                 data-branch={branch}
+                data-extra={i >= 4 ? '' : undefined}
                 className={`${CARD} flex flex-col overflow-hidden text-[#17262a]`}
               >
                 <div className="relative h-[92px] lg:h-[104px]" style={bannerStyle(look.ink, 16)}>

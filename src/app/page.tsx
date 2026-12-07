@@ -5,6 +5,7 @@ import { getGoogleReviews } from '@/lib/google-reviews';
 import { getGoogleRating } from '@/lib/google-rating';
 import { getHomepageSettings } from '@/lib/get-homepage-settings';
 import { formatBatchDate } from '@/lib/batch-utils';
+import { pickBatches } from '@/lib/home-batches';
 import { getPromoBanners } from '@/lib/promo-banners';
 import { getSearchIndex } from '@/lib/course-search-index';
 import type { CatalogCourse, SearchIndex } from '@/lib/course-search';
@@ -40,7 +41,7 @@ import { PLACEMENT_DISCLAIMER } from '@/lib/career-support';
  * Rating and reviews come from the live Google feed only and are hidden when it fails.
  */
 
-export const revalidate = 86400;
+export const revalidate = 3600; // hourly, so batch dates and the Google rating never lag a day (was 86400)
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata('home');
 }
@@ -69,14 +70,12 @@ function todayMidnightIST(): Date {
 async function getUpcomingBatches() {
   try {
     const all = await prisma.batch.findMany({
-      where: { status: { in: ['upcoming', 'ongoing'] }, featured: true, startDate: { gte: todayMidnightIST() } },
-      include: { course: { select: { title: true } } },
+      where: { status: { in: ['upcoming', 'ongoing'] }, startDate: { gte: todayMidnightIST() } },
+      include: { course: { select: { title: true, status: true } } },
       orderBy: { startDate: 'asc' },
-      take: 20,
+      take: 200,
     });
-    // One earliest batch per course
-    const seen = new Set<string>();
-    return all.filter((b) => (seen.has(b.courseId) ? false : (seen.add(b.courseId), true))).slice(0, 4);
+    return pickBatches(all.filter((b) => b.course.status === 'published'));
   } catch {
     return [];
   }
@@ -169,7 +168,7 @@ export default async function HomePage() {
     batchName: b.batchName,
     trainer: b.trainer,
   }));
-  const first = batches[0];
+  const first = [...batches].sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0];
   const nextBatch = first
     ? {
         course: first.course.title,

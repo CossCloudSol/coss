@@ -10,13 +10,14 @@ import { publicBadge } from '@/lib/course-badge';
 import { courseCanonicalPath, courseSettledPath } from '@/lib/course-canonical';
 import { onePerPage } from '@/lib/flat-url';
 import { SLUG_MAP } from '@/lib/slug-map';
+import { withCurrentBatches, type CachedCourse, type CachedIndex } from '@/lib/next-batch';
 
 // next/image only optimises this Cloudinary folder (next.config.mjs images.remotePatterns).
 const OPTIMISABLE_IMAGE = /^https:\/\/res\.cloudinary\.com\/dfditihuw\//;
 
-function todayMidnightIST(): Date {
+function todayMidnightIST(now: Date = new Date()): Date {
   const istOffset = 5.5 * 60 * 60 * 1000;
-  const nowIST = new Date(Date.now() + istOffset);
+  const nowIST = new Date(now.getTime() + istOffset);
   return new Date(Date.UTC(nowIST.getUTCFullYear(), nowIST.getUTCMonth(), nowIST.getUTCDate()) - istOffset);
 }
 
@@ -38,7 +39,8 @@ function courseModes(mode: string, batches: Array<{ mode: string; centre: string
   return modes;
 }
 
-async function loadSearchIndex(): Promise<SearchIndex> {
+
+async function loadSearchIndex(): Promise<CachedIndex> {
   const [courses, categories] = await Promise.all([
     prisma.course.findMany({
       where: { status: 'published' },
@@ -73,7 +75,7 @@ async function loadSearchIndex(): Promise<SearchIndex> {
     }),
   ]);
 
-  const catalog: CatalogCourse[] = await Promise.all(courses.map(async (c, rank): Promise<CatalogCourse> => {
+  const catalog: CachedCourse[] = await Promise.all(courses.map(async (c, rank): Promise<CachedCourse> => {
     const categorySlug = c.courseCategory?.slug ?? c.categorySlug ?? CATEGORY_SLUG_MAP[c.category] ?? null;
     const badge = c.badge?.trim() || null;
     const thumbnail = c.thumbnail && OPTIMISABLE_IMAGE.test(c.thumbnail) ? c.thumbnail : null;
@@ -93,6 +95,7 @@ async function loadSearchIndex(): Promise<SearchIndex> {
       mode: c.mode.trim(),
       modes: courseModes(c.mode, c.batches),
       nextBatch: c.batches[0]?.startDate.toISOString() ?? null,
+      batchDates: c.batches.slice(0, 8).map((b) => b.startDate.toISOString()),
       featured: c.featured,
       rank,
       thumbnail,
@@ -139,6 +142,6 @@ const getCachedSearchIndex = unstable_cache(loadSearchIndex, ['course-search-ind
  * Published course catalogue: the search index, /courses, the homepage cards
  * and the header's Explore Courses menu all read this one cached query.
  */
-export function getSearchIndex(): Promise<SearchIndex> {
-  return memoDuringBuild('course-search-index', getCachedSearchIndex);
+export async function getSearchIndex(): Promise<SearchIndex> {
+  return withCurrentBatches(await memoDuringBuild('course-search-index', getCachedSearchIndex));
 }
