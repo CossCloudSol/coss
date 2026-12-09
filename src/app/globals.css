@@ -385,6 +385,7 @@ img { max-width: 100%; height: auto; display: block; }
 .footer-navcol-body { display: block; list-style: none; padding: 0; margin: 0; }
 /* Mobile quick-action buttons are only shown on small screens */
 .footer-mquick { display: none; }
+.footer-mlandline { display: none; }
 
 /* ══════════════════════════════════════════════════
    INNER PAGE SHARED
@@ -646,7 +647,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary) !import
   .footer-grid > .footer-col:first-child { padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 4px; }
   /* Hide desktop contact links; show compact quick-action row instead */
   .footer-clinks { display: none; }
-  .footer-mquick { display: flex; gap: 8px; margin: 14px 0; }
+  .footer-mquick { display: flex; gap: 8px; margin: 14px 0 8px; }
+  .footer-clink.footer-mlandline { display: flex; font-size: 14px; margin-bottom: 14px; }
   .footer-maction { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--footer-heading); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transition: background 0.2s; }
   .footer-maction:hover { background: rgba(255,255,255,0.1); }
   /* Nav col accordions on mobile */
