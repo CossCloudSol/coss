@@ -13,6 +13,10 @@ export const PRIMARY_PHONE = '+918885166007'
 /** The same number as it is written on the page. */
 export const PRIMARY_PHONE_LABEL = '+91 88851 66007'
 
+/** Landline, E.164 (+91 40 2407 6009): the tel: href and the value click tracking logs. */
+export const LANDLINE_PHONE = '+914024076009'
+/** The landline as it is written on the page. */
+export const LANDLINE_PHONE_LABEL = '040-24076009'
 export const CONTACT_EMAIL = 'info@cosscloudsol.com'
 
 /** Registered office, as written in the policies. */
