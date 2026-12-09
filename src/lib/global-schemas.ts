@@ -18,6 +18,7 @@
 import { unstable_cache } from 'next/cache'
 import { prisma } from '@/lib/db'
 import { getAllBranchSettings, GBP_SAME_AS, type BranchSettings } from '@/lib/get-branch-settings'
+import { LANDLINE_PHONE } from '@/lib/nap'
 import { openingHoursSpecification, periodsFromSettings, type HoursPeriod } from '@/lib/opening-hours'
 
 const SITE_URL =
@@ -158,6 +159,7 @@ export async function buildGlobalSchemas(): Promise<object[]> {
         areaServed: 'IN',
         availableLanguage: ['English', 'Hindi', 'Telugu'],
       },
+      { '@type': 'ContactPoint', telephone: LANDLINE_PHONE, contactType: 'customer service', areaServed: 'IN', availableLanguage: ['English', 'Hindi', 'Telugu'] },
     ],
     sameAs: [
       'https://www.facebook.com/CossCloudSolutions/',
